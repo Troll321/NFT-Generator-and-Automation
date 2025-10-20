@@ -1,0 +1,31 @@
+{
+  "name": "HRG 0",
+  "description": "SVG based graphics",
+  "image": "ipfs://bafkreibdo5pksukfz7qhbczxw45xvudzqpwaebyhooqtibtyodutx4y7c4",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Blue 0"
+    },
+    {
+      "trait_type": "Body",
+      "value": "Cowboy 0"
+    },
+    {
+      "trait_type": "Face",
+      "value": "Plain-3 2"
+    },
+    {
+      "trait_type": "Mouth",
+      "value": "Smile 3"
+    },
+    {
+      "trait_type": "Eye",
+      "value": "Round 2"
+    },
+    {
+      "trait_type": "Top",
+      "value": "Cowboy 0"
+    }
+  ]
+}

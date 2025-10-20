@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Blacklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+        
+        body, html{
+            width: 100%;
+            height: max-content;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        main {
+            width: 100%;
+            height: 70%;
+            display: flex;
+        }
+
+        .container{
+            width: max-content;
+            height: max-content;
+            margin: 0 0.5em;
+            padding: 0.5em 1em;
+            position: relative;
+        }
+
+        .container a{
+            position: relative;
+            z-index: 100;
+        }
+
+        .blacklistButton{
+            position: relative;
+            padding: 0.2em;
+            z-index: 100;
+        }
+
+        .blacklist{
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: rgba(41, 41, 41, 0.288);
+        }
+
+        #listContainer{
+            min-width: 3em;
+            min-height: 10em;
+        }
+
+        #BList{
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        #BList div{
+            margin-left: 1.5em;
+        }
+
+        #BList div button {
+            padding: 0 0.4em;
+        }
+    </style>
+</head>
+<body>
+    <main id="main">
+    <!-- TEMPLATE BODY -->
+    </main>
+    <br>
+    <br>
+    <div id="listContainer">
+        <h1>LIST</h1>
+        <a href="/">Home</a>
+        <button id="cancelAll" onclick="handleCancelAll()">Cancel all</button>
+        <br>
+        <button id="restoreAll" onclick="handleRestoreAll()">Restore All</button>
+        <button id="restore" onclick="handleRestore()">Restore</button>
+        <a href="/preview_blacklist"><button>Preview Blacklist</button></a>
+        <br><br><hr><br>
+        <div id="BList"></div>
+        <br>
+        <br>
+    </div>
+    <script>
+        const storageKey = "restore";
+        const BList = document.getElementById("BList");
+
+        window.addEventListener("load", ()=>{
+            var oldList = localStorage.getItem(storageKey);
+            if (!oldList) {
+                localStorage.setItem(storageKey, "");
+                return ;
+            }
+            oldList = oldList.split(",");
+            for (let l = 0; l < oldList.length; l++) {
+                const index = oldList[l];
+                blacklist(index, true);
+            }
+        })
+
+        function handleRestoreAll() {
+            const pres = prompt("Are you sure to restore all?\nyes/no");
+            if (pres != "yes") {
+                alert("Cancelled");
+                return ;
+            }
+            fetch(`/api/restore?data=all`).then(res => { alert("Restored All"); });
+            document.getElementById("main").innerHTML = "";
+            BList.innerHTML = "";
+            localStorage.setItem(storageKey, "");
+        }
+
+        function handleRestore() {
+            const pres = prompt("Are you sure to restore selection?\nyes/no");
+            if (pres != "yes") {
+                alert("Cancelled");
+                return ;
+            }
+            const restoreList = localStorage.getItem(storageKey).split(",");
+            fetch(`/api/restore?data=${JSON.stringify(restoreList)}`).then(res => { alert("Restored\n" + restoreList.sort().join(",")); });
+            
+            for (let l = 0; l < restoreList.length; l++) {
+                const index = restoreList[l];
+                blacklist(index);
+                document.getElementById(index).remove();
+            }
+        }
+
+        function handleCancelAll() {
+            const pres = prompt("Are you sure to cancel all?\nyes/no");
+            if (pres != "yes") {
+                alert("Cancelled");
+                return ;
+            }
+            const oldList = localStorage.getItem(storageKey).split(",");
+            oldList.forEach((index)=>{
+                blacklist(index, true);
+            });
+
+            localStorage.setItem(storageKey, "");
+        }
+
+        function blacklist(index) {
+            const element = document.getElementById(index);
+            const BButton = document.getElementById(`BButton${index}`);
+            var oldList = localStorage.getItem(storageKey);
+
+            // Handle Cancel
+            if (BButton.innerText == "Cancel") {
+                document.getElementById(`blacklist${index}`).remove();
+                BButton.innerText = "UnBlacklist";
+                
+                if (!arguments[1]) {
+                    localStorage.setItem(storageKey, oldList.split(",").filter((data)=>{return data != index}).join(","));
+                }
+
+                document.getElementById(`list${index}`).remove();
+                return ;
+            }
+
+            // Handle Blacklist
+            const nE = document.createElement("div");
+            nE.classList.add("blacklist");
+            nE.id = `blacklist${index}`
+            element.appendChild(nE);
+            BButton.innerText = "Cancel";
+
+            var coma = ",";
+            if (oldList.length == 0) {
+                coma = "";
+            }
+            oldList += coma + index;
+            if (!arguments[1]) {
+                localStorage.setItem(storageKey, oldList);
+            }
+
+            window.requestAnimationFrame(()=>{
+                BList.innerHTML += 
+                `<div id="list${index}" style="order: ${index};">
+                    <a href="#${index}">${index}</a>
+                    <button onclick="blacklist(${index})" >x</button>
+                </div>`;
+            });
+
+        }
+    </script>
+</body>
+</html>

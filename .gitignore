@@ -1,0 +1,16 @@
+node_modules
+.env
+HRG Assets/Background/*
+HRG Assets/Body/*
+HRG Assets/Eye/*
+HRG Assets/Face/*
+HRG Assets/Mouth/*
+HRG Assets/Top/*
+!HRG Assets/Background/#Background--0 Blue.svg
+!HRG Assets/Body/#Body--0 Cowboy.svg
+!HRG Assets/Eye/#Eye--0 Happy.svg
+!HRG Assets/Face/#Face--0 Plain-1.svg
+!HRG Assets/Mouth/#Mouth--0 Meh-2.svg
+!HRG Assets/Top/#Top--0 Cowboy.svg
+HRG Result/### OG ###/*
+!HRG Result/### OG ###/Cowboy HRG.svg
